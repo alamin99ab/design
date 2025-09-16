@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GramRoot Foods — Professional Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#22C55E',
+              accent: '#F97316'
+            },
+            ink: {
+              DEFAULT: '#0F172A', /* slate-900 feel */
+              soft: '#1F2937'
+            },
+            surface: {
+              base: '#0B1220',
+              tint: '#0E1628',
+              light: '#0F192E'
+            },
+            paper: '#0B1220'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(2, 6, 23, 0.15)',
+            card: '0 8px 20px rgba(2, 6, 23, 0.12), inset 0 1px 0 rgba(255,255,255,0.03)'
+          },
+          fontFamily: {
+            sans: ['Lato', 'system-ui', 'ui-sans-serif'],
+            serif: ['Merriweather', 'ui-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Subtle professional background */
+    body{
+      background:
+        radial-gradient(1200px 600px at 0% -10%, rgba(34,197,94,0.08) 0%, transparent 60%),
+        radial-gradient(1000px 500px at 100% -20%, rgba(15,23,42,0.35) 0%, transparent 50%),
+        #0A0F1C;
+    }
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 6px 24px rgba(2,6,23,0.18);
+    }
+    .focusable:focus{ outline: 3px solid #22C55E; outline-offset: 2px; }
+    .scrollbar::-webkit-scrollbar{height:8px;width:8px}
+    .scrollbar::-webkit-scrollbar-thumb{background:#334155;border-radius:8px}
+    .scrollbar::-webkit-scrollbar-track{background:transparent}
+    /* Badge dots */
+    .dot{display:inline-block;width:6px;height:6px;border-radius:9999px}
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-200 selection:bg-emerald-400/20">
+  <div id="app" class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-ink/90 backdrop-blur border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 md:px-6">
+        <div class="flex items-center gap-3 py-3">
+          <button data-link="#home" class="flex items-center gap-2 group focusable">
+            <div class="w-10 h-10 rounded-xl bg-ink-soft border border-white/10 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-brand-primary group-hover:text-white transition">
+                <path fill="currentColor" d="M12 2c3.5 0 6.4 1.6 8.2 4.5.4.6-.2 1.4-.9 1.2-5.1-1.4-9.8 1-12 5.1-.4.7-1.5.6-1.8-.2C3.9 8.5 6.3 2 12 2zm7.6 8.3c.6.2 1 .9.7 1.5-1.8 3.8-5.8 7.7-11.7 7.7-1.5 0-2.9-.3-4.3-.8-.7-.3-.8-1.2-.2-1.7 2.2-1.8 5.8-3.3 9.9-2.3-.6-1.9-2.5-3.7-3.6-4.5-.6-.4-.4-1.4.3-1.6 2.7-.8 6-.1 9 .7z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-serif text-xl leading-5 text-white">GramRoot</div>
+              <div class="text-xs text-slate-400 -mt-0.5">Organic. Local. Fresh.</div>
+            </div>
+          </button>
+
+          <div class="flex-1 hidden md:flex items-center max-w-xl ml-2">
+            <div class="w-full flex items-center gap-2 glass rounded-xl px-3 py-2">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-slate-400"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+              <input id="globalSearch" placeholder="Search produce, honey, grains..." class="bg-transparent w-full outline-none text-slate-100 placeholder:text-slate-400" />
+              <button id="searchBtn" class="px-3 py-1.5 bg-brand-primary text-white rounded-lg text-sm hover:bg-emerald-600 transition">Search</button>
+            </div>
+          </div>
+
+          <div class="ml-auto flex items-center gap-2">
+            <button data-link="#products" class="hidden md:inline-flex px-3 py-2 rounded-lg text-sm border border-white/10 hover:bg-white/5 transition focusable">Browse</button>
+            <button id="cartButton" class="relative px-3 py-2 rounded-lg text-sm bg-brand-accent text-white hover:bg-orange-600 transition focusable">
+              Cart
+              <span id="cartCount" class="absolute -top-2 -right-2 text-[11px] bg-ink-soft text-white border border-white/10 px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button data-link="#dashboard" class="px-3 py-2 rounded-lg text-sm border border-white/10 hover:bg-white/5 transition focusable">Dashboard</button>
+            <button data-link="#seller-dashboard" class="px-3 py-2 rounded-lg text-sm border border-white/10 hover:bg-white/5 transition focusable">My Shop</button>
+            <button data-link="#admin" class="px-3 py-2 rounded-lg text-sm bg-white/90 text-ink hover:bg-white focusable">Admin</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 bg-ink-soft">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-2 overflow-auto scrollbar">
+          <div id="categoryStrip" class="flex gap-2"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <div id="viewContainer" class="max-w-7xl mx-auto px-4 md:px-6 py-6"></div>
+    </main>
+
+    <footer class="mt-8">
+      <div class="bg-ink border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 grid md:grid-cols-4 gap-8">
+          <div>
+            <div class="font-serif text-xl mb-2 text-white">GramRoot</div>
+            <p class="text-sm text-slate-400">Trusted marketplace for clean, organic, and local produce.</p>
+            <div class="flex gap-3 mt-4">
+              <span class="px-2.5 py-1 text-xs bg-white/5 text-slate-300 rounded">Organic</span>
+              <span class="px-2.5 py-1 text-xs bg-white/5 text-slate-300 rounded">Fair Trade</span>
+              <span class="px-2.5 py-1 text-xs bg-white/5 text-slate-300 rounded">Local</span>
+            </div>
+          </div>
+          <div>
+            <div class="font-semibold mb-2 text-white">Help</div>
+            <ul class="text-sm text-slate-400 space-y-2">
+              <li><button class="hover:text-white">Shipping & Delivery</button></li>
+              <li><button class="hover:text-white">Returns</button></li>
+              <li><button class="hover:text-white">Support</button></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold mb-2 text-white">For Sellers</div>
+            <ul class="text-sm text-slate-400 space-y-2">
+              <li><button data-link="#seller/gramroot-farm" class="hover:text-white">Sample Seller Page</button></li>
+              <li><button data-link="#seller-dashboard" class="hover:text-white">Seller Login</button></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold mb-2 text-white">Stay Updated</div>
+            <div class="flex gap-2">
+              <input placeholder="Your email" class="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 placeholder:text-slate-400 text-white" />
+              <button class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Subscribe</button>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-white/10 py-4 text-center text-sm text-slate-400">
+          © <span id="year"></span> GramRoot Foods. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <template id="homeTemplate">
+    <section class="space-y-10">
+      <div class="relative overflow-hidden rounded-3xl p-8 md:p-12 bg-ink-soft border border-white/10 shadow-card">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 text-sm text-slate-300">
+              <span class="dot bg-brand-primary"></span>
+              Farm-fresh delivery to your door
+            </div>
+            <h1 class="font-serif text-3xl md:text-5xl mt-4 leading-tight text-white">Professional marketplace for clean eating</h1>
+            <p class="mt-3 text-slate-300 md:text-lg">Discover organic fruits, vegetables, and pantry staples — vetted, local, and reliable.</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button data-link="#products" class="px-5 py-3 bg-brand-primary text-white rounded-xl hover:bg-emerald-600 transition">Browse Products</button>
+              <button data-link="#seller/gramroot-farm" class="px-5 py-3 border border-white/10 rounded-xl hover:bg-white/5 transition">Meet a Seller</button>
+            </div>
+          </div>
+          <div class="relative">
+            <div class="absolute -inset-8 rounded-3xl bg-gradient-to-br from-emerald-500/10 to-orange-500/10"></div>
+            <div class="relative p-6 rounded-2xl bg-ink border border-white/10 shadow-soft text-center">
+              <div class="text-7xl">🥕🍅🍓</div>
+              <div class="mt-3 font-serif text-xl text-white">Seasonal Picks</div>
+              <div class="text-sm text-slate-400">Curated weekly from local farms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-serif text-2xl text-white">Popular Categories</h2>
+          <button data-link="#products" class="text-brand-primary hover:underline">View all</button>
+        </div>
+        <div id="homeCategories" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-serif text-2xl text-white">Fresh Picks</h2>
+          <div class="text-sm text-slate-400">Handpicked this week</div>
+        </div>
+        <div id="homeProducts" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-ink border border-white/10 flex items-center gap-3 shadow-soft">
+          <span class="w-8 h-8 rounded-lg bg-brand-primary/15 text-brand-primary flex items-center justify-center">🌱</span>
+          <div>
+            <div class="font-semibold text-white">100% Organic</div>
+            <div class="text-sm text-slate-400">No harmful chemicals</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 flex items-center gap-3 shadow-soft">
+          <span class="w-8 h-8 rounded-lg bg-brand-primary/15 text-brand-primary flex items-center justify-center">👨‍🌾</span>
+          <div>
+            <div class="font-semibold text-white">Local Farmers</div>
+            <div class="text-sm text-slate-400">Support communities</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 flex items-center gap-3 shadow-soft">
+          <span class="w-8 h-8 rounded-lg bg-brand-primary/15 text-brand-primary flex items-center justify-center">🚚</span>
+          <div>
+            <div class="font-semibold text-white">Fast Delivery</div>
+            <div class="text-sm text-slate-400">Fresh to your door</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 flex items-center gap-3 shadow-soft">
+          <span class="w-8 h-8 rounded-lg bg-brand-primary/15 text-brand-primary flex items-center justify-center">💬</span>
+          <div>
+            <div class="font-semibold text-white">Trusted Support</div>
+            <div class="text-sm text-slate-400">We’re here to help</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="productsTemplate">
+    <section class="grid md:grid-cols-[260px,1fr] gap-6">
+      <aside class="space-y-4">
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-3">Search</div>
+          <input id="productsSearch" placeholder="Search products" class="w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+        </div>
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-3">Category</div>
+          <div id="filterCategories" class="space-y-2"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-3">Price</div>
+          <div class="flex gap-2">
+            <input id="minPrice" type="number" min="0" placeholder="Min" class="w-1/2 bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+            <input id="maxPrice" type="number" min="0" placeholder="Max" class="w-1/2 bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+          </div>
+          <button id="applyPrice" class="mt-3 w-full px-3 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Apply</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-3">Sort</div>
+          <select id="sortSelect" class="w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200">
+            <option value="popular">Popularity</option>
+            <option value="priceAsc">Price: Low to High</option>
+            <option value="priceDesc">Price: High to Low</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </aside>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-2xl text-white">Products</h2>
+          <div id="resultCount" class="text-sm text-slate-400"></div>
+        </div>
+        <div id="productsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        <div class="flex justify-center gap-2 pt-2">
+          <button id="prevPage" class="px-3 py-2 rounded-lg border border-white/10 bg-ink hover:bg-white/5">Prev</button>
+          <span id="pageIndicator" class="px-3 py-2 text-sm text-slate-400"></span>
+          <button id="nextPage" class="px-3 py-2 rounded-lg border border-white/10 bg-ink hover:bg-white/5">Next</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="productTemplate">
+    <section id="productView" class="grid md:grid-cols-2 gap-8">
+      <div class="space-y-4">
+        <div id="mainImage" class="aspect-square rounded-3xl bg-ink border border-white/10 flex items-center justify-center text-6xl shadow-soft">🥕</div>
+        <div id="thumbs" class="flex gap-2"></div>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <h1 id="productTitle" class="font-serif text-3xl text-white"></h1>
+          <div id="productRating" class="text-amber-400 text-sm mt-1">★★★★★ <span class="text-slate-400" id="ratingCount"></span></div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 flex items-center gap-6 shadow-soft">
+          <div class="text-3xl font-bold text-white"><span id="price"></span></div>
+          <div class="text-sm text-slate-400 line-through" id="comparePrice"></div>
+          <div class="ml-auto text-sm"><span class="px-2 py-1 rounded bg-emerald-200/20 text-emerald-300 border border-emerald-400/20" id="stockBadge"></span></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center border border-white/10 rounded-lg overflow-hidden bg-ink">
+            <button id="decQty" class="px-3 py-2 hover:bg-white/5">-</button>
+            <div id="qty" class="w-10 text-center">1</div>
+            <button id="incQty" class="px-3 py-2 hover:bg-white/5">+</button>
+          </div>
+          <button id="addToCart" class="px-5 py-3 bg-brand-primary text-white rounded-xl hover:bg-emerald-600">Add to Cart</button>
+          <button data-link="#cart" class="px-4 py-3 border border-white/10 rounded-xl bg-ink hover:bg-white/5">Go to Cart</button>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-2">Description</div>
+          <p id="productDesc" class="text-slate-300 text-sm"></p>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-semibold text-white">Reviews</div>
+            <div id="reviewCount" class="text-sm text-slate-400"></div>
+          </div>
+          <div id="reviews" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="cartTemplate">
+    <section class="grid lg:grid-cols-[1fr,360px] gap-6">
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-2xl text-white">Your Cart</h2>
+          <button id="clearCart" class="text-sm text-rose-400 hover:underline">Clear all</button>
+        </div>
+        <div id="cartItems" class="divide-y divide-white/10"></div>
+        <div id="emptyCart" class="hidden text-center py-10 text-slate-400">
+          Your cart is empty. <button data-link="#products" class="text-brand-primary hover:underline">Browse products</button>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 h-fit sticky top-20 shadow-soft">
+        <div class="font-semibold text-white mb-3">Order Summary</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><span>Subtotal</span><span id="sumSubtotal">$0.00</span></div>
+          <div class="flex justify-between"><span>Shipping</span><span id="sumShipping">$4.00</span></div>
+          <div class="flex justify-between"><span>Discount</span><span id="sumDiscount">-$0.00</span></div>
+          <div class="border-t border-white/10 pt-2 flex justify-between font-semibold text-white"><span>Total</span><span id="sumTotal">$0.00</span></div>
+        </div>
+        <button id="goCheckout" class="mt-4 w-full px-4 py-3 bg-brand-primary text-white rounded-xl hover:bg-emerald-600">Checkout</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="checkoutTemplate">
+    <section class="grid lg:grid-cols-[1fr,360px] gap-6">
+      <div class="space-y-4">
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-serif text-2xl text-white mb-3">Checkout</div>
+          <div class="grid md:grid-cols-2 gap-3">
+            <input id="shipName" placeholder="Full Name" class="bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+            <input id="shipPhone" placeholder="Phone" class="bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+            <input id="shipAddress" placeholder="Address" class="md:col-span-2 bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+            <input id="shipCity" placeholder="City" class="bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+            <input id="shipZip" placeholder="ZIP" class="bg-ink-soft border border-white/10 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-500" />
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+          <div class="font-semibold text-white mb-3">Payment Method</div>
+          <div class="space-y-2 text-slate-200">
+            <label class="flex items-center gap-2">
+              <input type="radio" name="pay" value="bkash" checked />
+              <span class="px-2 py-1 rounded bg-pink-400/20 text-pink-200 text-xs border border-pink-400/30">bKash</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="radio" name="pay" value="card" />
+              <span class="px-2 py-1 rounded bg-blue-400/20 text-blue-200 text-xs border border-blue-400/30">Card</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 h-fit sticky top-20 shadow-soft">
+        <div class="font-semibold text-white mb-3">Order Summary</div>
+        <div id="checkoutItems" class="space-y-2 text-sm"></div>
+        <div class="space-y-2 text-sm mt-3">
+          <div class="flex justify-between"><span>Subtotal</span><span id="ckSubtotal">$0.00</span></div>
+          <div class="flex justify-between"><span>Shipping</span><span id="ckShipping">$4.00</span></div>
+          <div class="border-t border-white/10 pt-2 flex justify-between font-semibold text-white"><span>Total</span><span id="ckTotal">$0.00</span></div>
+        </div>
+        <button id="confirmCheckout" class="mt-4 w-full px-4 py-3 bg-brand-accent text-white rounded-xl hover:bg-orange-600">Confirm & Pay</button>
+        <p class="mt-2 text-xs text-slate-400">This demo simulates redirecting to a secure payment page and returning success.</p>
+      </div>
+    </section>
+  </template>
+
+  <template id="orderTemplate">
+    <section class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-2xl text-white">Thank you! 🎉</h2>
+          <p class="text-slate-300">Your order <span id="ordId" class="font-semibold text-white"></span> is confirmed.</p>
+        </div>
+        <div class="px-3 py-1 rounded bg-emerald-300/20 text-emerald-200 border border-emerald-400/20 text-sm">Paid</div>
+      </div>
+      <div id="orderSummary" class="mt-4 grid md:grid-cols-3 gap-4"></div>
+      <div class="mt-6 flex gap-3">
+        <button data-link="#products" class="px-4 py-2 border border-white/10 rounded-lg bg-ink hover:bg-white/5">Continue Shopping</button>
+        <button data-link="#dashboard" class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">View in Dashboard</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="dashboardTemplate">
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-white">Your Dashboard</h2>
+        <div class="text-sm text-slate-400">Welcome back, <span id="userName"></span></div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Orders</div>
+          <div id="dashOrdersCount" class="text-2xl font-bold mt-1 text-white">0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Coins Balance</div>
+          <div id="dashCoins" class="text-2xl font-bold mt-1 text-white">0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Member Since</div>
+          <div id="dashSince" class="text-2xl font-bold mt-1 text-white">—</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+        <div class="flex gap-3 border-b border-white/10 pb-2 mb-4">
+          <button data-tab="overview" class="dashTab px-3 py-1.5 rounded-lg bg-white/10 text-white">Overview</button>
+          <button data-tab="orders" class="dashTab px-3 py-1.5 rounded-lg hover:bg-white/5">Orders</button>
+          <button data-tab="coins" class="dashTab px-3 py-1.5 rounded-lg hover:bg-white/5">Coins Wallet</button>
+        </div>
+        <div id="dashContent"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="sellerTemplate">
+    <section class="space-y-4">
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 flex items-center gap-4 shadow-soft">
+        <div class="w-14 h-14 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center text-2xl">👩‍🌾</div>
+        <div>
+          <div id="sellerName" class="font-serif text-2xl text-white">Seller</div>
+          <div class="text-sm text-slate-400" id="sellerMeta"></div>
+        </div>
+        <div class="ml-auto">
+          <span class="px-2 py-1 rounded bg-amber-300/20 text-amber-200 border border-amber-400/20 text-sm" id="sellerRating"></span>
+        </div>
+      </div>
+      <div>
+        <h3 class="font-semibold text-white mb-2">Products from this Seller</h3>
+        <div id="sellerGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="sellerDashboardTemplate">
+    <section class="grid md:grid-cols-[240px,1fr] gap-6">
+      <aside class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft space-y-2">
+        <div class="font-serif text-xl text-white mb-4">Seller Panel</div>
+        <button data-tab="seller-overview" class="sellerTab w-full text-left px-3 py-2 rounded-lg bg-white/10 text-white">Dashboard</button>
+        <button data-tab="seller-products" class="sellerTab w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Products</button>
+        <button data-tab="seller-orders" class="sellerTab w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Orders</button>
+        <button data-tab="seller-payouts" class="sellerTab w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Payouts</button>
+        <button data-tab="seller-settings" class="sellerTab w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Shop Settings</button>
+      </aside>
+      <div id="sellerContent" class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+        </div>
+    </section>
+  </template>
+
+  <template id="adminTemplate">
+    <section class="space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-white">Admin Dashboard</h2>
+        <div class="text-xs text-slate-400">Demo view (no login in demo)</div>
+      </div>
+      
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Total Users</div>
+          <div id="kpiUsers" class="text-2xl font-bold mt-1 text-white">0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Total Sales</div>
+          <div id="kpiSales" class="text-2xl font-bold mt-1 text-white">$0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Pending Orders</div>
+          <div id="kpiOrders" class="text-2xl font-bold mt-1 text-white">0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-ink border border-white/10 shadow-soft">
+          <div class="text-slate-400 text-sm">Payout Queue</div>
+          <div id="kpiPayouts" class="text-2xl font-bold mt-1 text-white">0</div>
+        </div>
+      </div>
+      
+      <div class="p-4 rounded-2xl bg-ink border border-white/10 shadow-soft">
+        <div class="flex gap-3 border-b border-white/10 pb-2 mb-4">
+          <button data-tab="admin-users" class="adminTab px-3 py-1.5 rounded-lg bg-white/10 text-white">User Management</button>
+          <button data-tab="admin-coins" class="adminTab px-3 py-1.5 rounded-lg hover:bg-white/5">Coin System</button>
+          <button data-tab="admin-promos" class="adminTab px-3 py-1.5 rounded-lg hover:bg-white/5">Promotions</button>
+          <button data-tab="admin-settings" class="adminTab px-3 py-1.5 rounded-lg hover:bg-white/5">System Settings</button>
+        </div>
+        <div id="adminContent">
+          </div>
+      </div>
+
+    </section>
+  </template>
+
+
+  <template id="productCardTemplate">
+    <div class="product-card group p-3 rounded-2xl bg-ink border border-white/10 hover:border-brand-primary/40 hover:shadow-soft transition flex flex-col">
+      <div class="aspect-square rounded-xl bg-ink-soft border border-white/10 flex items-center justify-center text-5xl">🍎</div>
+      <div class="mt-3">
+        <div class="font-medium leading-snug line-clamp-2 product-title text-white">Product</div>
+        <div class="text-sm text-slate-400 mt-1 product-seller">Seller</div>
+        <div class="flex items-center gap-2 mt-2">
+          <div class="text-white font-semibold product-price">$0.00</div>
+          <div class="text-xs text-slate-500 line-through product-compare hidden"></div>
+        </div>
+      </div>
+      <div class="mt-auto pt-3 flex gap-2">
+        <button class="btn-view flex-1 px-3 py-2 border border-white/10 rounded-lg bg-ink-soft hover:bg-white/5">View</button>
+        <button class="btn-add flex-1 px-3 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Add</button>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // Sample Data
+    const categories = [
+      { id: 'veg', name: 'Vegetables', slug: 'vegetables', emoji: '🥦', featured: true },
+      { id: 'fru', name: 'Fruits', slug: 'fruits', emoji: '🍓', featured: true },
+      { id: 'gra', name: 'Grains', slug: 'grains', emoji: '🌾', featured: true },
+      { id: 'dai', name: 'Dairy', slug: 'dairy', emoji: '🧀', featured: false },
+      { id: 'hon', name: 'Honey', slug: 'honey', emoji: '🍯', featured: false },
+    ];
+
+    const sellers = [
+      { shopId: 'gramroot-farm', name: 'GramRoot Farm', rating: 4.8, ratingCount: 124, since: '2021', location: 'Green Valley', bio: 'Family-owned organic farm.' },
+      { shopId: 'sunny-orchard', name: 'Sunny Orchard', rating: 4.6, ratingCount: 89, since: '2020', location: 'Sunny Hills', bio: 'Crisp fruits, sustainably grown.' }
+    ];
+
+    const products = [
+      { id:'p1', slug:'organic-carrots', title:'Organic Carrots', description:'Sweet, crunchy carrots grown without pesticides.', images:['🥕','🥕','🥕'], price:2.5, compareAtPrice:3.0, unit:'/lb', stock:15, rating:4.7, ratingCount:58, categoryId:'veg', sellerId:'gramroot-farm', featured:true },
+      { id:'p2', slug:'heirloom-tomatoes', title:'Heirloom Tomatoes', description:'Juicy and full of flavor, perfect for salads.', images:['🍅','🍅','🍅'], price:3.8, unit:'/lb', stock:10, rating:4.5, ratingCount:41, categoryId:'veg', sellerId:'gramroot-farm', featured:true },
+      { id:'p3', slug:'golden-honey', title:'Raw Golden Honey', description:'Unprocessed honey with floral notes.', images:['🍯','🍯'], price:7.5, compareAtPrice:8.5, unit:'/jar', stock:20, rating:4.9, ratingCount:72, categoryId:'hon', sellerId:'sunny-orchard', featured:true },
+      { id:'p4', slug:'free-range-eggs', title:'Free-range Eggs (12)', description:'Rich yolks from pasture-raised hens.', images:['🥚','🥚'], price:5.5, unit:'/dozen', stock:8, rating:4.6, ratingCount:33, categoryId:'dai', sellerId:'gramroot-farm' },
+      { id:'p5', slug:'brown-rice', title:'Brown Rice', description:'Nutty, wholesome grains.', images:['🍚','🍚'], price:2.2, unit:'/lb', stock:25, rating:4.4, ratingCount:18, categoryId:'gra', sellerId:'sunny-orchard' },
+      { id:'p6', slug:'fresh-strawberries', title:'Fresh Strawberries', description:'Sweet and fragrant, limited harvest.', images:['🍓','🍓'], price:4.2, unit:'/box', stock:12, rating:4.7, ratingCount:50, categoryId:'fru', sellerId:'sunny-orchard', featured:true }
+    ];
+
+    const reviews = {
+      'organic-carrots': [
+        { id:'r1', rating:5, title:'So sweet!', body:'Best carrots I’ve had in years.', createdAt:'2025-06-01', verifiedPurchase:true },
+        { id:'r2', rating:4, title:'Very fresh', body:'Crisp and clean. Will buy again.', createdAt:'2025-06-05', verifiedPurchase:true },
+      ]
+    };
+
+    // Demo user, wallet, orders
+    const user = { id:'u1', name:'Ava Green', email:'ava@gramroot.example', since:'2023-03-15', phone:'', addresses:[] };
+    let orders = [];
+    let wallet = { balance: 120, lifetimeEarned: 240, history: [
+      { id:'w1', type:'earn', amount:20, title:'First order bonus', createdAt:'2025-01-02' },
+      { id:'w2', type:'spend', amount:10, title:'Used on order #1001', createdAt:'2025-03-14' }
+    ]};
+
+    // Cart state persisted
+    const CART_KEY = 'gramroot_cart';
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY))||[] }catch{ return [] } }
+    function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateCartCount(); }
+    function updateCartCount(){ const c=loadCart(); const n=c.reduce((a,i)=>a+i.quantity,0); document.getElementById('cartCount').textContent = n; }
+
+    // Utilities
+    const fmt = v => `$${v.toFixed(2)}`;
+    const byId = id => document.getElementById(id);
+    const setHash = h => { location.hash = h; };
+
+    // Category strip
+    function renderCategoryStrip(){
+      const strip = byId('categoryStrip');
+      strip.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.className = 'px-3 py-1.5 rounded-full border border-white/10 bg-ink hover:bg-white/5';
+      allBtn.textContent = 'All';
+      allBtn.onclick = ()=> setHash('#products');
+      strip.appendChild(allBtn);
+      categories.forEach(c=>{
+        const b = document.createElement('button');
+        b.className = 'px-3 py-1.5 rounded-full border border-white/10 bg-ink-soft hover:bg-white/5';
+        b.textContent = `${c.emoji} ${c.name}`;
+        b.onclick = ()=> setHash(`#products?category=${c.id}`);
+        strip.appendChild(b);
+      });
+    }
+
+    // Product card builder
+    function productCard(p){
+      const tpl = document.getElementById('productCardTemplate').content.cloneNode(true);
+      tpl.querySelector('.product-card .text-5xl').textContent = p.images?.[0] || '🥬';
+      tpl.querySelector('.product-title').textContent = p.title;
+      const seller = sellers.find(s=>s.shopId===p.sellerId);
+      tpl.querySelector('.product-seller').textContent = seller ? seller.name : '—';
+      tpl.querySelector('.product-price').textContent = `${fmt(p.price)} ${p.unit||''}`;
+      const compare = tpl.querySelector('.product-compare');
+      if(p.compareAtPrice){ compare.textContent = fmt(p.compareAtPrice); compare.classList.remove('hidden'); }
+      tpl.querySelector('.btn-view').onclick = ()=> setHash(`#product/${p.slug}`);
+      tpl.querySelector('.btn-add').onclick = ()=> { addToCart(p.id,1); toast(`${p.title} added to cart`); };
+      return tpl;
+    }
+
+    // Toast
+    function toast(msg){
+      const t = document.createElement('div');
+      t.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 px-4 py-2 bg-ink text-white border border-white/10 rounded-lg shadow-lg z-[60]';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translate(-50%, 8px)'; }, 1400);
+      setTimeout(()=> t.remove(), 1800);
+    }
+
+    // Add to cart
+    function addToCart(productId, qty){
+      const p = products.find(x=>x.id===productId);
+      if(!p) return;
+      const cart = loadCart();
+      const idx = cart.findIndex(i=>i.productId===productId);
+      if(idx>=0){ cart[idx].quantity = Math.min(cart[idx].quantity + qty, p.stock); }
+      else { cart.push({ productId, title: p.title, slug:p.slug, image:p.images?.[0]||'🥬', unitPrice:p.price, quantity: Math.min(qty,p.stock), stock: p.stock }); }
+      saveCart(cart);
+    }
+
+    // Views
+    const viewContainer = byId('viewContainer');
+
+    function renderHome(){
+      viewContainer.innerHTML = '';
+      const tpl = byId('homeTemplate').content.cloneNode(true);
+      // Featured categories
+      const catWrap = tpl.getElementById('homeCategories');
+      categories.filter(c=>c.featured).forEach(c=>{
+        const card = document.createElement('button');
+        card.className = 'p-4 rounded-xl bg-ink border border-white/10 text-left hover:border-brand-primary/40 hover:shadow-soft transition';
+        card.innerHTML = `<div class="text-3xl">${c.emoji}</div>
+          <div class="font-semibold mt-2 text-white">${c.name}</div>
+          <div class="text-sm text-slate-400">Explore fresh ${c.name.toLowerCase()}</div>`;
+        card.onclick = ()=> setHash(`#products?category=${c.id}`);
+        catWrap.appendChild(card);
+      });
+      // Featured products
+      const prodWrap = tpl.getElementById('homeProducts');
+      products.filter(p=>p.featured).forEach(p=> prodWrap.appendChild(productCard(p)));
+      viewContainer.appendChild(tpl);
+    }
+
+    function parseQuery(qs=''){
+      const p = new URLSearchParams(qs.startsWith('?')?qs.slice(1):qs);
+      const obj = {}; for(const [k,v] of p.entries()){ obj[k]=v; }
+      return obj;
+    }
+
+    function renderProducts(routeQuery=''){
+      viewContainer.innerHTML = '';
+      const tpl = byId('productsTemplate').content.cloneNode(true);
+      const q = parseQuery(routeQuery);
+      // Filters
+      const catBox = tpl.getElementById('filterCategories');
+      const all = document.createElement('button');
+      all.className = `w-full text-left px-3 py-2 rounded-lg border ${!q.category?'bg-brand-primary/15 border-brand-primary/30 text-white':'border-white/10 bg-ink hover:bg-white/5'}`;
+      all.textContent = 'All';
+      all.onclick = ()=> setHash('#products');
+      catBox.appendChild(all);
+      categories.forEach(c=>{
+        const btn = document.createElement('button');
+        const active = q.category===c.id;
+        btn.className = `w-full text-left px-3 py-2 rounded-lg border ${active?'bg-brand-primary/15 border-brand-primary/30 text-white':'border-white/10 bg-ink hover:bg-white/5'}`;
+        btn.textContent = `${c.name}`;
+        btn.onclick = ()=> setHash(`#products?category=${c.id}`);
+        catBox.appendChild(btn);
+      });
+
+      // Search + price + sort
+      const searchInput = tpl.getElementById('productsSearch');
+      searchInput.value = q.q||'';
+      searchInput.oninput = (e)=>{ q.q = e.target.value; setHash(`#products?${new URLSearchParams(q).toString()}`); };
+      tpl.getElementById('applyPrice').onclick = ()=>{
+        q.min = tpl.getElementById('minPrice').value || '';
+        q.max = tpl.getElementById('maxPrice').value || '';
+        setHash(`#products?${new URLSearchParams(q).toString()}`);
+      };
+      const sortSel = tpl.getElementById('sortSelect');
+      sortSel.value = q.sort || 'popular';
+      sortSel.onchange = ()=>{ q.sort = sortSel.value; setHash(`#products?${new URLSearchParams(q).toString()}`); };
+
+      const grid = tpl.getElementById('productsGrid');
+      const resultCount = tpl.getElementById('resultCount');
+
+      let page = Number(q.page||1);
+      const perPage = 8;
+
+      function apply(){
+        let list = [...products];
+        if(q.category) list = list.filter(p=>p.categoryId===q.category);
+        if(q.q){ const s=q.q.toLowerCase(); list=list.filter(p=>p.title.toLowerCase().includes(s)); }
+        const min = parseFloat(q.min); if(!isNaN(min)) list = list.filter(p=>p.price>=min);
+        const max = parseFloat(q.max); if(!isNaN(max)) list = list.filter(p=>p.price<=max);
+        switch(q.sort){
+          case 'priceAsc': list.sort((a,b)=>a.price-b.price); break;
+          case 'priceDesc': list.sort((a,b)=>b.price-a.price); break;
+          case 'newest': list.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0)); break;
+          default: break;
+        }
+        const total = list.length;
+        const maxPage = Math.max(1, Math.ceil(total/perPage));
+        page = Math.min(page, maxPage);
+        const start = (page-1)*perPage;
+        const slice = list.slice(start, start+perPage);
+        // Render
+        grid.innerHTML = '';
+        slice.forEach(p=> grid.appendChild(productCard(p)));
+        resultCount.textContent = `${total} result${total!==1?'s':''}`;
+        tpl.getElementById('pageIndicator').textContent = `Page ${page} of ${maxPage}`;
+        tpl.getElementById('prevPage').disabled = page<=1;
+        tpl.getElementById('nextPage').disabled = page>=maxPage;
+        tpl.getElementById('prevPage').onclick = ()=>{ q.page = Math.max(1, page-1); setHash(`#products?${new URLSearchParams(q).toString()}`); };
+        tpl.getElementById('nextPage').onclick = ()=>{ q.page = Math.min(maxPage, page+1); setHash(`#products?${new URLSearchParams(q).toString()}`); };
+      }
+      apply();
+
+      viewContainer.appendChild(tpl);
+      if(q.min) byId('minPrice').value = q.min;
+      if(q.max) byId('maxPrice').value = q.max;
+    }
+
+    function renderProductDetail(slug){
+      const prod = products.find(p=>p.slug===slug);
+      if(!prod){
+        viewContainer.innerHTML = `<div class="p-6 rounded-2xl bg-ink border border-white/10 shadow-soft">Product not found.</div>`;
+        return;
+      }
+      viewContainer.innerHTML = '';
+      const tpl = byId('productTemplate').content.cloneNode(true);
+      tpl.getElementById('mainImage').textContent = prod.images?.[0] || '🥬';
+      const thumbs = tpl.getElementById('thumbs');
+      (prod.images||['🥬']).forEach(em=>{
+        const b = document.createElement('button');
+        b.className = 'w-14 h-14 rounded-lg bg-ink border border-white/10 hover:bg-white/5';
+        b.textContent = em;
+        b.onclick = ()=> tpl.getElementById('mainImage').textContent = em;
+        thumbs.appendChild(b);
+      });
+      tpl.getElementById('productTitle').textContent = prod.title;
+      tpl.getElementById('ratingCount').textContent = `(${prod.rating} • ${prod.ratingCount})`;
+      tpl.getElementById('price').textContent = `${fmt(prod.price)} ${prod.unit||''}`;
+      if(prod.compareAtPrice){ tpl.getElementById('comparePrice').textContent = fmt(prod.compareAtPrice); }
+      tpl.getElementById('stockBadge').textContent = prod.stock>0 ? 'In stock' : 'Out of stock';
+      tpl.getElementById('productDesc').textContent = prod.description;
+
+      // Quantity
+      let qty = 1;
+      const qtyEl = tpl.getElementById('qty');
+      tpl.getElementById('incQty').onclick = ()=>{ qty = Math.min(qty+1, prod.stock); qtyEl.textContent = qty; };
+      tpl.getElementById('decQty').onclick = ()=>{ qty = Math.max(1, qty-1); qtyEl.textContent = qty; };
+      tpl.getElementById('addToCart').onclick = ()=>{ addToCart(prod.id, qty); toast('Added to cart'); };
+
+      // Reviews
+      const revWrap = tpl.getElementById('reviews');
+      const list = reviews[slug] || [];
+      tpl.getElementById('reviewCount').textContent = `${list.length} review${list.length!==1?'s':''}`;
+      if(list.length===0){
+        revWrap.innerHTML = `<div class="text-sm text-slate-400">No reviews yet.</div>`;
+      } else {
+        list.forEach(r=>{
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-lg bg-ink border border-white/10';
+          row.innerHTML = `<div class="flex items-center justify-between">
+            <div class="text-amber-400"> ${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            <div class="text-xs text-slate-500">${r.createdAt}</div>
+          </div>
+          <div class="font-medium text-white mt-1">${r.title}</div>
+          <div class="text-sm text-slate-300">${r.body}</div>
+          <div class="text-xs mt-1 ${r.verifiedPurchase?'text-emerald-300':'text-slate-500'}">${r.verifiedPurchase?'Verified purchase':'—'}</div>`;
+          revWrap.appendChild(row);
+        });
+      }
+
+      viewContainer.appendChild(tpl);
+    }
+
+    function renderCart(){
+      viewContainer.innerHTML = '';
+      const tpl = byId('cartTemplate').content.cloneNode(true);
+      const wrap = tpl.getElementById('cartItems');
+      const empty = tpl.getElementById('emptyCart');
+
+      function recalc(){
+        const c=loadCart();
+        const subtotal = c.reduce((a,i)=> a + i.unitPrice*i.quantity, 0);
+        const shipping = c.length? 4 : 0;
+        const discount = 0;
+        byId('sumSubtotal').textContent = fmt(subtotal);
+        byId('sumShipping').textContent = fmt(shipping);
+        byId('sumDiscount').textContent = `-${fmt(discount)}`;
+        byId('sumTotal').textContent = fmt(subtotal+shipping-discount);
+        empty.classList.toggle('hidden', c.length>0);
+      }
+
+      function renderRows(){
+        wrap.innerHTML = '';
+        const c = loadCart();
+        if(!c.length){ recalc(); return; }
+        c.forEach(item=>{
+          const row = document.createElement('div');
+          row.className = 'py-3 flex items-center gap-3';
+          const p = products.find(x=>x.id===item.productId);
+          row.innerHTML = `
+            <div class="w-12 h-12 rounded-lg bg-ink-soft border border-white/10 flex items-center justify-center text-2xl">${item.image||'🥬'}</div>
+            <div class="flex-1">
+              <div class="font-medium text-white">${item.title}</div>
+              <div class="text-sm text-slate-400">${fmt(item.unitPrice)}</div>
+            </div>
+            <div class="flex items-center border border-white/10 rounded-lg overflow-hidden bg-ink">
+              <button class="px-2 py-1 hover:bg-white/5 btn-dec">-</button>
+              <div class="w-10 text-center">${item.quantity}</div>
+              <button class="px-2 py-1 hover:bg-white/5 btn-inc">+</button>
+            </div>
+            <div class="w-20 text-right font-semibold text-white">${fmt(item.unitPrice*item.quantity)}</div>
+            <button class="px-2 py-1 text-rose-400 hover:underline btn-remove">Remove</button>
+          `;
+          row.querySelector('.btn-inc').onclick = ()=>{
+            const c2 = loadCart();
+            const idx = c2.findIndex(i=>i.productId===item.productId);
+            if(idx>=0){ c2[idx].quantity = Math.min(c2[idx].quantity+1, p?.stock||99); saveCart(c2); renderRows(); }
+          };
+          row.querySelector('.btn-dec').onclick = ()=>{
+            const c2 = loadCart();
+            const idx = c2.findIndex(i=>i.productId===item.productId);
+            if(idx>=0){ c2[idx].quantity = Math.max(1, c2[idx].quantity-1); saveCart(c2); renderRows(); }
+          };
+          row.querySelector('.btn-remove').onclick = ()=>{
+            const c2 = loadCart().filter(i=>i.productId!==item.productId);
+            saveCart(c2); renderRows();
+          };
+          wrap.appendChild(row);
+        });
+        recalc();
+      }
+      tpl.getElementById('clearCart').onclick = ()=>{ saveCart([]); renderRows(); };
+      tpl.getElementById('goCheckout').onclick = ()=> setHash('#checkout');
+      renderRows();
+      viewContainer.appendChild(tpl);
+    }
+
+    function renderCheckout(){
+      const cart = loadCart();
+      if(!cart.length){
+        viewContainer.innerHTML = `<div class="p-6 rounded-2xl bg-ink border border-white/10 shadow-soft">Your cart is empty. <button data-link="#products" class="text-brand-primary hover:underline">Browse products</button></div>`;
+        return;
+      }
+      viewContainer.innerHTML = '';
+      const tpl = byId('checkoutTemplate').content.cloneNode(true);
+      const wrap = tpl.getElementById('checkoutItems');
+      let subtotal = 0;
+      cart.forEach(i=>{
+        const row = document.createElement('div');
+        row.className = 'flex justify-between';
+        row.innerHTML = `<div class="text-slate-300">${i.title} × ${i.quantity}</div><div class="font-medium text-white">${fmt(i.unitPrice*i.quantity)}</div>`;
+        subtotal += i.unitPrice*i.quantity;
+        wrap.appendChild(row);
+      });
+      const shipping = 4;
+      tpl.getElementById('ckSubtotal').textContent = fmt(subtotal);
+      tpl.getElementById('ckShipping').textContent = fmt(shipping);
+      tpl.getElementById('ckTotal').textContent = fmt(subtotal+shipping);
+
+      // Confirm & Pay simulation
+      tpl.getElementById('confirmCheckout').onclick = ()=>{
+        const id = 'ORD' + Math.floor(100000 + Math.random()*900000);
+        const order = {
+          id,
+          userId: user.id,
+          items: cart.map(i=>({ productId:i.productId, title:i.title, unitPrice:i.unitPrice, quantity:i.quantity, total:i.unitPrice*i.quantity })),
+          subtotal, shippingFee: shipping, discount: 0, total: subtotal+shipping,
+          currency: 'USD', status: 'paid', paymentMethod: document.querySelector('input[name="pay"]:checked')?.value || 'bkash',
+          transactionId: 'TXN' + Math.floor(Math.random()*999999),
+          createdAt: new Date().toISOString(),
+          shippingAddress: {
+            name: byId('shipName').value||'—', phone: byId('shipPhone').value||'—', address: byId('shipAddress').value||'—', city: byId('shipCity').value||'—', zip: byId('shipZip').value||'—'
+          },
+          timeline: [{ status:'paid', at:new Date().toISOString(), note:'Payment verified (demo)' }]
+        };
+        orders.unshift(order);
+        // wallet earn demo
+        wallet.balance += 5;
+        wallet.lifetimeEarned += 5;
+        wallet.history.unshift({ id:'w'+Math.random(), type:'earn', amount:5, title:'Order reward', createdAt:new Date().toISOString().slice(0,10) });
+
+        saveCart([]);
+        setHash(`#order/${id}`);
+      };
+
+      viewContainer.appendChild(tpl);
+    }
+
+    function renderOrder(orderId){
+      const order = orders.find(o=>o.id===orderId);
+      if(!order){
+        viewContainer.innerHTML = `<div class="p-6 rounded-2xl bg-ink border border-white/10 shadow-soft">Order not found. <button data-link="#products" class="text-brand-primary hover:underline">Shop now</button></div>`;
+        return;
+      }
+      viewContainer.innerHTML = '';
+      const tpl = byId('orderTemplate').content.cloneNode(true);
+      tpl.getElementById('ordId').textContent = order.id;
+      const sum = tpl.getElementById('orderSummary');
+
+      // Items
+      const itemsCard = document.createElement('div');
+      itemsCard.className = 'p-4 rounded-xl bg-ink-soft border border-white/10 shadow-soft';
+      itemsCard.innerHTML = `<div class="font-semibold text-white mb-2">Items</div>`;
+      order.items.forEach(i=>{
+        const row = document.createElement('div');
+        row.className = 'flex justify-between text-sm';
+        row.innerHTML = `<div class="text-slate-300">${i.title} × ${i.quantity}</div><div class="font-medium text-white">${fmt(i.total)}</div>`;
+        itemsCard.appendChild(row);
+      });
+
+      // Shipping
+      const shipCard = document.createElement('div');
+      shipCard.className = 'p-4 rounded-xl bg-ink-soft border border-white/10 shadow-soft';
+      shipCard.innerHTML = `<div class="font-semibold text-white mb-2">Shipping</div>
+        <div class="text-sm text-slate-300">${order.shippingAddress.name}, ${order.shippingAddress.phone}</div>
+        <div class="text-sm text-slate-400">${order.shippingAddress.address}, ${order.shippingAddress.city} ${order.shippingAddress.zip}</div>`;
+
+      // Summary
+      const totalCard = document.createElement('div');
+      totalCard.className = 'p-4 rounded-xl bg-ink-soft border border-white/10 shadow-soft';
+      totalCard.innerHTML = `<div class="font-semibold text-white mb-2">Totals</div>
+        <div class="flex justify-between text-sm"><span>Subtotal</span><span>${fmt(order.subtotal)}</span></div>
+        <div class="flex justify-between text-sm"><span>Shipping</span><span>${fmt(order.shippingFee)}</span></div>
+        <div class="border-t border-white/10 mt-2 pt-2 flex justify-between font-semibold text-white"><span>Total</span><span>${fmt(order.total)}</span></div>`;
+
+      sum.appendChild(itemsCard);
+      sum.appendChild(shipCard);
+      sum.appendChild(totalCard);
+      viewContainer.appendChild(tpl);
+    }
+
+    function renderDashboard(){
+      viewContainer.innerHTML = '';
+      const tpl = byId('dashboardTemplate').content.cloneNode(true);
+      tpl.getElementById('userName').textContent = user.name;
+      tpl.getElementById('dashOrdersCount').textContent = orders.length;
+      tpl.getElementById('dashCoins').textContent = wallet.balance;
+      tpl.getElementById('dashSince').textContent = new Date(user.since).toLocaleDateString();
+
+      const content = tpl.getElementById('dashContent');
+      
+      // ==========================================================
+      // ==== NEW DASHBOARD LOGIC: NEW OVERVIEW TAB IS DEFAULT ====
+      // ==========================================================
+
+      function tabOverview(){
+        const box = document.createElement('div');
+        box.className = 'space-y-6';
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-ink-soft border border-white/10 shadow-soft">
+            <h3 class="font-semibold text-white mb-3">Your Information</h3>
+            <div class="text-sm text-slate-300"><span class="text-slate-400 w-24 inline-block">Name:</span> ${user.name}</div>
+            <div class="text-sm text-slate-300"><span class="text-slate-400 w-24 inline-block">Email:</span> ${user.email}</div>
+            <div class="text-sm text-slate-300"><span class="text-slate-400 w-24 inline-block">Since:</span> ${new Date(user.since).toLocaleDateString()}</div>
+          </div>
+          
+          <div class="p-4 rounded-xl bg-ink-soft border border-white/10 shadow-soft">
+              <h3 class="font-semibold text-white mb-3">Manage Payment Methods</h3>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-sm p-2 rounded-lg bg-ink border border-white/10">
+                    <span>💳 Visa **** 4242</span>
+                    <button class="text-rose-400 hover:underline">Remove</button>
+                </div>
+                <div class="flex items-center justify-between text-sm p-2 rounded-lg bg-ink border border-white/10">
+                    <span>📱 bKash 017...123</span>
+                    <button class="text-rose-400 hover:underline">Remove</button>
+                </div>
+              </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-brand-primary/10 border border-brand-primary/20 shadow-soft">
+              <h3 class="font-semibold text-white mb-2">Join as a Seller</h3>
+              <p class="text-sm text-slate-300 mb-3">Are you a farmer or a local producer? Join GramRoot to sell your fresh products to thousands of customers.</p>
+              <button data-link="#seller-dashboard" class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Go to Seller Panel</button>
+          </div>
+          `;
+        return box;
+      }
+
+      function tabOrders(){
+        const box = document.createElement('div');
+        if(!orders.length){
+          box.innerHTML = `<div class="text-sm text-slate-400">No orders yet.</div>`;
+          return box;
+        }
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-white/10';
+        orders.forEach(o=>{
+          const row = document.createElement('div');
+          row.className = 'py-3 flex items-center gap-3';
+          row.innerHTML = `<div class="font-medium text-white">${o.id}</div>
+            <div class="text-sm text-slate-400">Total: ${fmt(o.total)}</div>
+            <div class="ml-auto text-xs px-2 py-1 rounded bg-emerald-300/20 text-emerald-200 border border-emerald-400/20">${o.status}</div>
+            <button class="px-3 py-1.5 border border-white/10 rounded-lg bg-ink hover:bg-white/5">View</button>`;
+          row.querySelector('button').onclick = ()=> setHash(`#order/${o.id}`);
+          list.appendChild(row);
+        });
+        box.appendChild(list);
+        return box;
+      }
+
+      function tabCoins(){
+        const box = document.createElement('div');
+        box.innerHTML = `<div class="font-semibold text-white mb-2">Coins Wallet</div>
+          <div class="grid md:grid-cols-3 gap-3 mb-3">
+            <div class="p-3 rounded-lg bg-ink border border-white/10 shadow-soft">
+              <div class="text-xs text-slate-400">Balance</div>
+              <div class="text-xl font-bold text-white">${wallet.balance} 🪙</div>
+            </div>
+            <div class="p-3 rounded-lg bg-ink border border-white/10 shadow-soft">
+              <div class="text-xs text-slate-400">Lifetime Earned</div>
+              <div class="text-xl font-bold text-white">${wallet.lifetimeEarned}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-ink border border-white/10 shadow-soft">
+              <div class="text-xs text-slate-400">Activities</div>
+              <div class="text-xl font-bold text-white">${wallet.history.length}</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-ink-soft border border-white/10">
+            <div class="font-semibold text-white mb-2">How to Earn More Coins?</div>
+            <p class="text-sm text-slate-300">You can earn coins by completing tasks like watching ads or filling out surveys. Use coins for special discounts!</p>
+          </div>
+          <div class="font-semibold text-white mt-4 mb-2">History</div>
+          `;
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-white/10';
+        wallet.history.forEach(h=>{
+          const row = document.createElement('div');
+          row.className = 'py-2 flex items-center gap-3 text-sm';
+          const plus = h.type==='earn';
+          row.innerHTML = `<div class="w-7 h-7 rounded ${plus?'bg-emerald-300/20 text-emerald-200 border border-emerald-400/20':'bg-amber-300/20 text-amber-200 border border-amber-400/20'} flex items-center justify-center">${plus?'＋':'－'}</div>
+            <div class="flex-1"><div class="font-medium text-white">${h.title}</div><div class="text-slate-500 text-xs">${h.createdAt}</div></div>
+            <div class="font-semibold text-white">${plus?'+':'-'}${h.amount} 🪙</div>`;
+          list.appendChild(row);
+        });
+        box.appendChild(list);
+        return box;
+      }
+      
+      const tabs = { overview: tabOverview, orders: tabOrders, coins: tabCoins };
+      function activate(tab='overview'){ // Default is now 'overview'
+        content.innerHTML = '';
+        content.appendChild(tabs[tab]());
+        document.querySelectorAll('.dashTab').forEach(b=>{
+          if(b.dataset.tab===tab){ b.className = 'dashTab px-3 py-1.5 rounded-lg bg-white/10 text-white'; }
+          else { b.className = 'dashTab px-3 py-1.5 rounded-lg hover:bg-white/5'; }
+        });
+      }
+      requestAnimationFrame(()=>{
+        document.querySelectorAll('.dashTab').forEach(b=> b.onclick = ()=> activate(b.dataset.tab));
+      });
+
+      viewContainer.appendChild(tpl);
+      activate('overview'); // Set the default tab
+    }
+
+    function renderSeller(shopId){
+      const seller = sellers.find(s=>s.shopId===shopId) || sellers[0];
+      viewContainer.innerHTML = '';
+      const tpl = byId('sellerTemplate').content.cloneNode(true);
+      tpl.getElementById('sellerName').textContent = seller.name;
+      tpl.getElementById('sellerMeta').textContent = `${seller.location} • Since ${seller.since}`;
+      tpl.getElementById('sellerRating').textContent = `${seller.rating} (${seller.ratingCount})`;
+      const grid = tpl.getElementById('sellerGrid');
+      products.filter(p=>p.sellerId===seller.shopId).forEach(p=> grid.appendChild(productCard(p)));
+      viewContainer.appendChild(tpl);
+    }
+    
+    function renderSellerDashboard() {
+        viewContainer.innerHTML = '';
+        const tpl = byId('sellerDashboardTemplate').content.cloneNode(true);
+        const content = tpl.getElementById('sellerContent');
+
+        const tabs = {
+            'seller-overview': () => {
+                const el = document.createElement('div');
+                el.innerHTML = `<div class="font-serif text-2xl text-white mb-4">Dashboard Overview</div>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-ink-soft border border-white/10"><div class="text-sm text-slate-400">Total Sales</div><div class="text-2xl font-bold text-white mt-1">$1,234.50</div></div>
+                    <div class="p-4 rounded-xl bg-ink-soft border border-white/10"><div class="text-sm text-slate-400">Pending Orders</div><div class="text-2xl font-bold text-white mt-1">5</div></div>
+                    <div class="p-4 rounded-xl bg-ink-soft border border-white/10"><div class="text-sm text-slate-400">Total Products</div><div class="text-2xl font-bold text-white mt-1">12</div></div>
+                </div>`;
+                return el;
+            },
+            'seller-products': () => {
+                const el = document.createElement('div');
+                el.innerHTML = `<div class="flex justify-between items-center mb-4">
+                    <div class="font-serif text-2xl text-white">Manage Products</div>
+                    <button class="px-3 py-1.5 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Add New Product</button>
+                </div>
+                <div class="divide-y divide-white/10 text-sm">
+                    <div class="py-2 grid grid-cols-4 gap-3 items-center"><span class="font-semibold text-white">Organic Carrots</span><span>Stock: 15</span><span>Price: $2.50</span><div class="text-right"><button class="hover:underline">Edit</button></div></div>
+                    <div class="py-2 grid grid-cols-4 gap-3 items-center"><span class="font-semibold text-white">Heirloom Tomatoes</span><span>Stock: 10</span><span>Price: $3.80</span><div class="text-right"><button class="hover:underline">Edit</button></div></div>
+                </div>`;
+                return el;
+            },
+            'seller-orders': () => {
+                const el = document.createElement('div');
+                el.innerHTML = `<div class="font-serif text-2xl text-white mb-4">Recent Orders</div>
+                <div class="divide-y divide-white/10 text-sm">
+                    <div class="py-2 grid grid-cols-4 gap-3 items-center"><span class="font-semibold text-white">#ORD1005</span><span>3 items</span><span class="px-2 py-1 text-xs rounded bg-amber-300/20 text-amber-200">Processing</span><div class="text-right"><button class="hover:underline">Details</button></div></div>
+                    <div class="py-2 grid grid-cols-4 gap-3 items-center"><span class="font-semibold text-white">#ORD1004</span><span>1 item</span><span class="px-2 py-1 text-xs rounded bg-emerald-300/20 text-emerald-200">Completed</span><div class="text-right"><button class="hover:underline">Details</button></div></div>
+                </div>`;
+                return el;
+            },
+            'seller-payouts': () => {
+                const el = document.createElement('div');
+                el.innerHTML = `<div class="font-serif text-2xl text-white mb-4">Payout History</div>
+                <div class="divide-y divide-white/10 text-sm">
+                    <div class="py-2 flex justify-between items-center"><div><div class="font-semibold text-white">$150.75</div><div class="text-slate-400 text-xs">2025-09-10</div></div><span class="px-2 py-1 text-xs rounded bg-emerald-300/20 text-emerald-200">Paid</span></div>
+                    <div class="py-2 flex justify-between items-center"><div><div class="font-semibold text-white">$210.00</div><div class="text-slate-400 text-xs">2025-08-10</div></div><span class="px-2 py-1 text-xs rounded bg-emerald-300/20 text-emerald-200">Paid</span></div>
+                </div>`;
+                return el;
+            },
+            'seller-settings': () => {
+                const el = document.createElement('div');
+                el.innerHTML = `<div class="font-serif text-2xl text-white mb-4">Shop Settings</div>
+                <div class="space-y-3">
+                    <div><label class="text-sm text-slate-400">Shop Name</label><input class="mt-1 w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2" value="GramRoot Farm" /></div>
+                    <div><label class="text-sm text-slate-400">Shop Bio</label><textarea class="mt-1 w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2">Family-owned organic farm.</textarea></div>
+                    <button class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Save Changes</button>
+                </div>`;
+                return el;
+            }
+        };
+
+        function activateSellerTab(tab = 'seller-overview') {
+            content.innerHTML = '';
+            content.appendChild(tabs[tab]());
+            tpl.querySelectorAll('.sellerTab').forEach(b => {
+                if (b.dataset.tab === tab) { b.className = 'sellerTab w-full text-left px-3 py-2 rounded-lg bg-white/10 text-white'; }
+                else { b.className = 'sellerTab w-full text-left px-3 py-2 rounded-lg hover:bg-white/5'; }
+            });
+        }
+        
+        tpl.querySelectorAll('.sellerTab').forEach(b => b.onclick = () => activateSellerTab(b.dataset.tab));
+
+        viewContainer.appendChild(tpl);
+        activateSellerTab();
+    }
+    
+    function renderAdmin(){
+      viewContainer.innerHTML = '';
+      const tpl = byId('adminTemplate').content.cloneNode(true);
+      // KPIs (demo)
+      tpl.getElementById('kpiUsers').textContent = '2,340';
+      const totalSales = orders.reduce((a,o)=>a+o.total, 0);
+      tpl.getElementById('kpiSales').textContent = fmt(totalSales);
+      tpl.getElementById('kpiOrders').textContent = '12';
+      tpl.getElementById('kpiPayouts').textContent = '2';
+
+      const content = tpl.getElementById('adminContent');
+
+      const adminTabs = {
+        'admin-users': () => {
+            const el = document.createElement('div');
+            el.innerHTML = `<h3 class="font-semibold text-white mb-3">User Management</h3>
+            <div class="text-sm divide-y divide-white/10">
+                <div class="py-2 grid grid-cols-4 gap-3"><span class="text-white">Ava Green (Customer)</span><span>ava@...</span><span>Since: 2023-03-15</span><div class="text-right"><button class="text-rose-400 hover:underline">Suspend</button></div></div>
+                <div class="py-2 grid grid-cols-4 gap-3"><span class="text-white">GramRoot Farm (Seller)</span><span>seller1@...</span><span>Since: 2021-01-10</span><div class="text-right"><button class="text-rose-400 hover:underline">Suspend</button></div></div>
+            </div>`;
+            return el;
+        },
+        'admin-coins': () => {
+            const el = document.createElement('div');
+            el.innerHTML = `<h3 class="font-semibold text-white mb-3">Coin System Management</h3>
+            <div class="space-y-3">
+                <div><label class="text-sm text-slate-400">Coins awarded per dollar spent</label><input type="number" class="mt-1 w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2" value="1" /></div>
+                <div><label class="text-sm text-slate-400">Coins for watching an Ad</label><input type="number" class="mt-1 w-full bg-ink-soft border border-white/10 rounded-lg px-3 py-2" value="5" /></div>
+                <button class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Save Settings</button>
+            </div>`;
+            return el;
+        },
+        'admin-promos': () => {
+            const el = document.createElement('div');
+            el.innerHTML = `<h3 class="font-semibold text-white mb-3">Promotions & Discounts</h3>
+            <div class="p-4 rounded-xl bg-ink-soft border border-white/10 space-y-3">
+                <h4 class="font-medium text-white">Create New Coupon</h4>
+                <div class="grid md:grid-cols-3 gap-3">
+                    <input placeholder="Coupon Code (e.g., FRESH10)" class="bg-ink border border-white/10 rounded-lg px-3 py-2" />
+                    <input placeholder="Discount %" type="number" class="bg-ink border border-white/10 rounded-lg px-3 py-2" />
+                    <button class="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-emerald-600">Create Coupon</button>
+                </div>
+            </div>`;
+            return el;
+        },
+        'admin-settings': () => {
+            const el = document.createElement('div');
+            el.innerHTML = `<h3 class="font-semibold text-white mb-3">System Settings</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-ink-soft border border-white/10">
+                    <div><div class="font-medium text-white">Platform Commission</div><div class="text-xs text-slate-400">Set the % fee for seller sales.</div></div>
+                    <input type="number" class="w-24 bg-ink border border-white/10 rounded-lg px-3 py-2" value="10" />
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-ink-soft border border-white/10">
+                    <div><div class="font-medium text-white">Enable bKash Payments</div></div>
+                    <input type="checkbox" class="toggle-checkbox" checked />
+                </div>
+            </div>`;
+            return el;
+        }
+      };
+
+      function activateAdminTab(tab = 'admin-users') {
+          content.innerHTML = '';
+          content.appendChild(adminTabs[tab]());
+          tpl.querySelectorAll('.adminTab').forEach(b => {
+              if (b.dataset.tab === tab) { b.className = 'adminTab px-3 py-1.5 rounded-lg bg-white/10 text-white'; }
+              else { b.className = 'adminTab px-3 py-1.5 rounded-lg hover:bg-white/5'; }
+          });
+      }
+
+      tpl.querySelectorAll('.adminTab').forEach(b => b.onclick = () => activateAdminTab(b.dataset.tab));
+      viewContainer.appendChild(tpl);
+      activateAdminTab();
+    }
+
+
+    // Router
+    function router(){
+      const hash = location.hash || '#home';
+      if(hash.startsWith('#products')) return renderProducts(hash.replace('#products',''));
+      if(hash.startsWith('#product/')) return renderProductDetail(hash.split('/')[1]);
+      if(hash.startsWith('#cart')) return renderCart();
+      if(hash.startsWith('#checkout')) return renderCheckout();
+      if(hash.startsWith('#order/')) return renderOrder(hash.split('/')[1]);
+      if(hash.startsWith('#dashboard')) return renderDashboard();
+      if(hash.startsWith('#seller/')) return renderSeller(hash.split('/')[1]);
+      if(hash.startsWith('#seller-dashboard')) return renderSellerDashboard();
+      if(hash.startsWith('#admin')) return renderAdmin();
+      return renderHome();
+    }
+
+    // Global binds
+    document.addEventListener('click', (e)=>{
+      const link = e.target.closest('[data-link]');
+      if(link){
+        e.preventDefault();
+        setHash(link.getAttribute('data-link'));
+      }
+    });
+
+    document.getElementById('cartButton').onclick = ()=> setHash('#cart');
+    document.getElementById('searchBtn').onclick = ()=>{
+      const q = document.getElementById('globalSearch').value.trim();
+      setHash(`#products?${new URLSearchParams({ q }).toString()}`);
+    };
+
+    // Init
+    renderCategoryStrip();
+    updateCartCount();
+    router();
+    window.addEventListener('hashchange', router);
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
